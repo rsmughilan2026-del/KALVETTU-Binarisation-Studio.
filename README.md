@@ -1,73 +1,49 @@
 # KALVETTU Binarisation Studio
 
-A Streamlit-based image preprocessing workbench for experimenting with photographs and scans of ancient Tamil inscriptions.
+A command-line batch processor for photographs and scans of ancient Tamil inscriptions. It applies three binarisation methods to every supported image in an input directory and saves each method's results separately, along with a JSON experiment record.
 
-## Features
+## Methods
 
-- RGB-to-grayscale conversion
-- Global histogram equalisation and CLAHE
-- Gaussian, median and bilateral denoising
-- Otsu, adaptive mean and adaptive Gaussian thresholding
-- Morphological opening, closing, erosion and dilation
-- Original-versus-processed and processing-stage previews
-- Side-by-side comparison of three thresholding methods
-- Processed PNG export
-- JSON experiment record with source SHA-256, dimensions, OpenCV version, settings and Otsu threshold when applicable
+- Otsu global thresholding
+- Adaptive Mean thresholding
+- Adaptive Gaussian thresholding
+
+Adaptive thresholding uses a block size of 31 and C value of 10. Images are converted to grayscale before thresholding. Source files are never modified.
 
 ## Requirements
 
-- Python 3.10 or newer recommended
-- Windows, macOS or Linux
+- Python 3.10 or newer
 - Dependencies listed in `requirements.txt`
 
 ## Setup and run
 
-### Windows PowerShell
-
 From the repository root:
 
 ```powershell
-py -m venv .venv
+python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m streamlit run app.py
+.\.venv\Scripts\python.exe process_images.py
 ```
 
-Virtual-environment activation is not required.
+By default, the script reads supported image files (`png`, `jpg`, `jpeg`, `tif`, `tiff`, and `bmp`) directly from the parent `samples` directory and writes results to `outputs` in this repository. It does not scan subdirectories.
 
-### macOS / Linux
+To select other directories:
 
-```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m streamlit run app.py
+```powershell
+.\.venv\Scripts\python.exe process_images.py --input-dir "C:\path\to\images" --output-dir "C:\path\to\results"
 ```
 
-Streamlit will print a local URL, usually `http://localhost:8501`.
-
-## Suggested experimental workflow
-
-1. Keep the original inscription image unchanged.
-2. Upload one image and begin with enhancement, denoising and morphology set to `None`.
-3. Compare Otsu, Adaptive Mean and Adaptive Gaussian using the comparison panel.
-4. Change one parameter family at a time.
-5. Inspect whether thin strokes disappear, noise remains, or neighbouring strokes merge.
-6. Download the processed PNG and matching JSON experiment record.
-7. Record observations separately and repeat on a representative range of inscription images.
-
-## Important research note
-
-This application is an image-preprocessing and experimentation tool. It does **not** itself perform character segmentation, character recognition or OCR, and it does not claim to improve recognition accuracy. The best preprocessing settings must be established empirically using representative inscription images and, where available, labelled ground-truth data. Some filters and morphological operations can erase, distort, break or merge genuine character strokes.
-
-## Repository contents
+Results are grouped by method:
 
 ```text
-KALVETTU-Binarisation-Studio/
-├── app.py
-├── requirements.txt
-├── README.md
-└── .gitignore
+outputs/
+├── otsu/
+├── adaptive_mean/
+└── adaptive_gaussian/
 ```
 
-## Current status
+Each method folder contains a binarized PNG and a matching JSON record for every successfully processed image. The record includes the source SHA-256, dimensions, method settings, OpenCV version, and Otsu threshold when applicable. The script continues past unreadable images, reports failures, and exits with a non-zero status if any image or output fails.
 
-Version 2.0.0 — preprocessing interface and operations implemented; systematic evaluation on inscription samples is a separate ongoing research task.
+## Research note
+
+These are visual preprocessing outputs, not OCR or character-recognition results. Thresholding and preprocessing can erase, distort, break, or merge genuine inscription strokes; inspect results before using them for research or model training.
